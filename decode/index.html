@@ -1340,5 +1340,118 @@ d.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
 if(reduce){const r=$('#runner');if(r)r.remove()}
 })();
 </script>
+<!-- ===== Moreway 3D background: light meditator + chakra helix (behind everything) ===== -->
+<style>
+#mw3d{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block}
+[data-look=moreway] body{background:transparent}
+html[data-look=moreway]{background:var(--bg)}
+[data-look=moreway] .alt{background:color-mix(in srgb,var(--bg-alt) 62%,transparent)}
+#mwflash{position:fixed;inset:0;z-index:55;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 35%,rgba(255,244,214,.75) 0%,rgba(244,194,107,.35) 30%,rgba(18,18,22,0) 70%);transition:opacity .7s}
+#mwflash.on{opacity:1}
+</style>
+<canvas id="mw3d" aria-hidden="true"></canvas>
+<div id="mwflash" aria-hidden="true"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+if(!window.THREE)return;
+const T=THREE,cv=document.getElementById('mw3d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile=matchMedia('(max-width: 820px), (pointer: coarse)').matches;
+let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:!mobile,alpha:true,powerPreference:'high-performance'})}catch(e){cv.remove();return}
+R.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));R.setClearColor(0x000000,0);
+const S=new T.Scene(),C=new T.PerspectiveCamera(42,1,.1,200);C.position.set(0,0,14);
+S.add(new T.AmbientLight(0xffe9c4,.3));const key=new T.DirectionalLight(0xffd79a,.9);key.position.set(3,8,6);S.add(key);
+const k=mobile?.5:1,rnd=()=>Math.random()*2-1;
+const CK=['#E53935','#FB8C00','#FDD835','#43A047','#1E88E5','#5E5CE6','#D8B4FE'];
+const glow=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.2,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new T.CanvasTexture(c)})();
+const add=o=>(S.add(o),o);
+
+/* star dust */
+const SD=Math.round(1800*k),sp=new Float32Array(SD*3);for(let i=0;i<SD;i++){sp[i*3]=rnd()*30;sp[i*3+1]=rnd()*20;sp[i*3+2]=-Math.random()*30+4}
+const sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(sp,3));
+add(new T.Points(sg,new T.PointsMaterial({size:.06,color:0xffe2b0,map:glow,transparent:true,opacity:.45,depthWrite:false,blending:T.AdditiveBlending})));
+
+/* debris */
+const DN=mobile?24:60,deb=add(new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshStandardMaterial({color:0x221b15,roughness:.85,flatShading:true}),DN));
+const D=[...Array(DN)].map(()=>({a:Math.random()*6.28,r:6+Math.random()*7,y:rnd()*7,z:-Math.random()*8-2,s:.05+Math.random()**2*.28,sp:(.015+Math.random()*.04)*(Math.random()<.5?-1:1),rx:Math.random()*6,v:Math.random(),ox:0,oy:0}));
+const dm=new T.Object3D();
+
+/* helix group (helix + chakras + meditator on top) */
+const H=add(new T.Group());const HL=8.4;
+const HN=Math.round(7000*k),aT=new Float32Array(HN),aS=new Float32Array(HN),aR=new Float32Array(HN*3),aO=new Float32Array(HN);
+for(let i=0;i<HN;i++){aT[i]=Math.random();aS[i]=i%2;aR[i*3]=rnd();aR[i*3+1]=rnd();aR[i*3+2]=rnd();aO[i]=Math.random()}
+const hg=new T.BufferGeometry();hg.setAttribute('position',new T.BufferAttribute(new Float32Array(HN*3),3));
+hg.setAttribute('aT',new T.BufferAttribute(aT,1));hg.setAttribute('aS',new T.BufferAttribute(aS,1));hg.setAttribute('aR',new T.BufferAttribute(aR,3));hg.setAttribute('aO',new T.BufferAttribute(aO,1));
+const hm=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+ uniforms:{uT:{value:0},uU:{value:0},uP:{value:0},uPR:{value:R.getPixelRatio()},uF:{value:0},uA:{value:mobile?.32:.7}},
+ vertexShader:`attribute float aT,aS,aO;attribute vec3 aR;uniform float uT,uU,uP,uPR,uF;varying vec3 vC;varying float vA;
+ void main(){float t=fract(aT+uT*(.012+.006*aO));float a=t*21.99+aS*3.1416;float r=1.05*(1.-uU)*(1.+.18*aR.x);
+ vec3 p=vec3(cos(a)*r,(t-.5)*${HL.toFixed(1)},sin(a)*r)+aR*(.09*(1.-uU*.6))+vec3(sin(uT*.6+aR.y*9.+t*12.),cos(uT*.5+aR.z*7.),sin(uT*.4+aR.x*8.))*.05;
+ vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+ float lit=smoothstep(t-.06,t+.02,uP*1.02);
+ gl_PointSize=(1.2+aO*2.+uF*3.)*uPR*(10./-mv.z);
+ vC=mix(mix(vec3(.31,.64,1.),vec3(1.,.77,.42),clamp(t*1.15-.08,0.,1.)),vec3(1.,.95,.85),uU*.5+uF*.4);
+ vA=.35+.65*lit;}`,
+ fragmentShader:`uniform float uA;varying vec3 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,0.,d);gl_FragColor=vec4(vC,a*a*vA*uA);}`});
+H.add(new T.Points(hg,hm));
+const orbs=CK.map((c,i)=>{const col=new T.Color(c),g=new T.Group();g.position.y=((i+.5)/7-.5)*HL;
+ const core=new T.Mesh(new T.SphereGeometry(.15,20,14),new T.MeshBasicMaterial({color:col,transparent:true}));g.add(core);
+ const ring=new T.Mesh(new T.TorusGeometry(.42,.007,6,64),new T.MeshBasicMaterial({color:col,transparent:true,blending:T.AdditiveBlending}));ring.rotation.x=Math.PI/2;g.add(ring);
+ const halo=new T.Sprite(new T.SpriteMaterial({map:glow,color:col,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));g.add(halo);
+ H.add(g);return {g,core,ring,halo,l:0}});
+
+/* light meditator on top of the helix */
+const MN=Math.round(16000*k),mp=new Float32Array(MN*3),mr=new Float32Array(MN),mc=new Float32Array(MN),parts=[],v=new T.Vector3();
+const sph=(c,r,w)=>parts.push({w,f:()=>{v.set(rnd(),rnd(),rnd()).normalize();return [c[0]+v.x*r[0],c[1]+v.y*r[1],c[2]+v.z*r[2]]}});
+const cap=(a,b,r1,r2,w)=>parts.push({w,f:()=>{const t=Math.random(),A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),p=A.add(d.clone().multiplyScalar(t)),n1=new T.Vector3(0,0,1).cross(d).normalize(),n2=d.clone().cross(n1).normalize(),q=Math.random()*6.283,r=r1+(r2-r1)*t;p.addScaledVector(n1,Math.cos(q)*r).addScaledVector(n2,Math.sin(q)*r);return [p.x,p.y,p.z]}});
+sph([0,2.15,0],[.36,.42,.38],9);cap([0,1.62,0],[0,1.86,0],.14,.14,1);sph([0,1.05,0],[.6,.7,.34],22);sph([0,.3,0],[.62,.3,.42],10);
+[-1,1].forEach(s=>{cap([s*.52,1.52,0],[s*.78,.72,.12],.13,.11,4);cap([s*.78,.72,.12],[s*.22,.28,.5],.11,.09,3.5);sph([s*.16,.26,.55],[.13,.07,.13],1.2);cap([s*.3,.22,0],[s*1.08,.02,.5],.22,.17,6);cap([s*1.08,.02,.5],[-s*.38,-.06,.72],.16,.11,5)});
+const tw=parts.reduce((a,p)=>a+p.w,0);let ix=0;parts.forEach((p,pi)=>{const n=pi===parts.length-1?MN-ix:Math.round(MN*p.w/tw);for(let i=0;i<n&&ix<MN;i++,ix++){const q=p.f();mp.set(q,ix*3);mr[ix]=Math.random();mc[ix]=Math.max(0,1-Math.hypot(q[0],q[2]*1.4)/.7)}});
+const mg=new T.BufferGeometry();mg.setAttribute('position',new T.BufferAttribute(mp,3));mg.setAttribute('aR',new T.BufferAttribute(mr,1));mg.setAttribute('aC',new T.BufferAttribute(mc,1));
+const mm=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uT:{value:0},uB:{value:0},uPR:{value:R.getPixelRatio()},uA:{value:mobile?.35:.75},uF:{value:0}},
+ vertexShader:`attribute float aR,aC;uniform float uT,uB,uPR,uF;varying float vC,vR;void main(){vec3 p=position;vec3 d=normalize(p-vec3(0.,1.1,0.)+.0001);p+=d*(uB*.05+sin(uT*1.7+aR*40.)*.012+uF*aR*.5);
+ vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=(1.2+aR*1.5+aC*1.2)*uPR*(9./-mv.z)*(1.+uB*.15);vC=aC;vR=aR;}`,
+ fragmentShader:`uniform float uA,uT;varying float vC,vR;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,0.,d);vec3 c=mix(vec3(1.,.66,.25),vec3(1.,.95,.8),vC*.9);gl_FragColor=vec4(c*(.55+vC*.8),a*a*uA*(.5+.5*vR));}`});
+const med=new T.Group();med.add(new T.Points(mg,mm));med.scale.setScalar(.75);med.position.y=HL/2+.35;H.add(med);
+
+/* orbit rings around the helix */
+const rm=new T.MeshBasicMaterial({color:0xffc56b,transparent:true,opacity:.4,blending:T.AdditiveBlending,depthWrite:false});
+const rings=[new T.Mesh(new T.TorusGeometry(2.6,.01,8,180),rm),new T.Mesh(new T.TorusGeometry(3.1,.008,8,180),rm.clone())];
+rings[0].rotation.set(1.25,0,.25);rings[1].rotation.set(1.05,.5,-.35);rings[1].material.opacity=.25;rings.forEach(r=>H.add(r));
+
+/* sizing: helix sits beside the content on desktop, softly behind it on phones */
+const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();
+ const hw=Math.tan(C.fov*Math.PI/360)*C.position.z*C.aspect;H.position.set(mobile?0:Math.min(hw*.74,hw-1.8),mobile?-.9:-1.35,-1.5);H.scale.setScalar(mobile?.72:.84)};
+addEventListener('resize',size);size();
+
+let mx=0,my=0,sx=0,sy=0,mw=new T.Vector3(99,99,0),flash=0;const ray=new T.Raycaster(),pl=new T.Plane(new T.Vector3(0,0,1),0),nd=new T.Vector2();
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;nd.set(mx*2,-my*2);ray.setFromCamera(nd,C);ray.ray.intersectPlane(pl,mw)});
+document.addEventListener('click',e=>{if(e.target.closest('.cta,.btn,#dock a')){flash=1;const f=document.getElementById('mwflash');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),1600)}},true);
+const closeEl=document.querySelector('.sec.close');
+let hidden=false;document.addEventListener('visibilitychange',()=>{hidden=document.hidden});
+const breath=t=>{const c=t%10;return c<4?.5-.5*Math.cos(c/4*Math.PI):.5+.5*Math.cos((c-4)/6*Math.PI)};
+let last=performance.now(),time=0,U=0;
+const frame=now=>{requestAnimationFrame(frame);if(hidden)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(!reduce)time+=dt;
+ sx+=(mx-sx)*.04;sy+=(my-sy)*.04;C.position.x=Math.sin(time*.07)*.8+sx*1.2;C.position.y=Math.sin(time*.05)*.3-sy*.7;C.lookAt(0,0,0);
+ const P=Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight));
+ let u=0;if(closeEl){const r=closeEl.getBoundingClientRect();u=Math.min(1,Math.max(0,(innerHeight*.9-r.top)/(innerHeight*.7)))}U+=(u-U)*.05;
+ flash+=(0-flash)*.02;
+ hm.uniforms.uT.value=time;hm.uniforms.uP.value=P;hm.uniforms.uU.value=U;hm.uniforms.uF.value=flash;
+ H.rotation.y=Math.sin(time*.25)*.35*(1-U);H.rotation.z=(mobile?0:-.08)*(1-U);
+ const act=Math.min(6,Math.floor(P*7.001));
+ orbs.forEach((o,i)=>{const tgt=Math.max(flash,U>.5?1:i<act?.45:i===act?1:.12);o.l+=(tgt-o.l)*.05;const s=(.65+o.l*.7)*(1+.05*Math.sin(time*2.2+i));o.g.scale.setScalar(s);
+  o.halo.material.opacity=(.08+o.l*.35)*(mobile?.6:1);o.halo.scale.setScalar(.9+o.l*1.1+flash*1.5);o.ring.material.opacity=.1+o.l*.45;o.ring.rotation.z=time*.5;o.core.material.opacity=(.5+o.l*.5)*(mobile?.6:1)});
+ med.rotation.y=time*.28;mm.uniforms.uT.value=time;mm.uniforms.uB.value=reduce?.5:breath(time);mm.uniforms.uF.value=flash;mm.uniforms.uA.value=(mobile?.32:.7)*(1+U*.4);
+ rings[0].rotation.z+=dt*.12;rings[1].rotation.z-=dt*.09;const rs=1+U*.5+flash*.3;rings.forEach(r=>r.scale.setScalar(rs));
+ const pa=sg.attributes.position.array;for(let i=1;i<pa.length;i+=3){pa[i]+=dt*.05;if(pa[i]>10)pa[i]=-10}sg.attributes.position.needsUpdate=true;
+ D.forEach((d,i)=>{d.a+=d.sp*dt;const bx=Math.cos(d.a)*d.r*(1+U*.5),by=d.y+Math.sin(time*.2+d.v*9)*.4,bz=d.z;
+  if(!mobile){const dx=bx-mw.x,dy=by-mw.y,dd=Math.hypot(dx,dy);if(dd<2.4){const f=(2.4-dd)/2.4*.15;d.ox+=dx/dd*f;d.oy+=dy/dd*f}}
+  d.ox*=.94;d.oy*=.94;d.rx+=dt*.3*d.v;dm.position.set(bx+d.ox,by+d.oy,bz);dm.rotation.set(d.rx,d.rx*.7,0);dm.scale.setScalar(d.s);dm.updateMatrix();deb.setMatrixAt(i,dm.matrix)});
+ deb.instanceMatrix.needsUpdate=true;
+ R.render(S,C)};
+requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
