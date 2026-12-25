@@ -68,15 +68,22 @@ label{display:grid;gap:6px;font-weight:500;font-size:14px;margin-bottom:10px}
 
 <main id="app" hidden>
 <section class="box">
-<h2>Send a review link</h2>
-<p class="muted" style="margin:0 0 10px">After a session, create a private link for that client. Each link works once.</p>
-<form id="invF" class="row"><input id="invN" maxlength="40" placeholder="Client's first name" style="flex:1;min-width:180px" required><button class="btn pri">Create link</button></form>
+<h2>Create a review link</h2>
+<div class="kind" role="radiogroup" aria-label="Link type">
+<button type="button" role="radio" aria-checked="true" data-k="one"><b>Personal link</b><small>For one client. Works once.</small></button>
+<button type="button" role="radio" aria-checked="false" data-k="many"><b>Shareable link</b><small>Anyone can use it, up to the limit you set.</small></button>
+</div>
+<form id="invF" class="row"><input id="invN" maxlength="40" placeholder="Client's first name" style="flex:1;min-width:180px" required>
+<label id="maxL" hidden style="display:flex;align-items:center;gap:8px;margin:0;font-weight:500;white-space:nowrap">Up to <input id="invMax" type="number" inputmode="numeric" min="1" max="1000" value="10" style="width:90px"> reviews</label>
+<button class="btn pri">Create link</button></form>
+<p class="muted" id="kindNote" style="margin:8px 0 0;font-size:14px">Every review still waits for your approval before it goes live.</p>
 <div id="invOut" hidden>
 <div class="link" id="invL"></div>
 <div class="row"><a class="btn wa" id="invWA" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn" id="invCopy" type="button">Copy link</button></div>
 </div>
 </section>
 
+<style>.kind{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 14px}.kind button{display:grid;gap:2px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}.kind button small{color:var(--muted);font-size:13px}.kind button[aria-checked=true]{border-color:rgba(245,176,79,.6);background:rgba(245,176,79,.08)}@media(max-width:520px){.kind{grid-template-columns:minmax(0,1fr)}}</style>
 <div class="tabs" role="group" aria-label="Filter reviews"><button data-f="pending" aria-pressed="true">Waiting</button><button data-f="approved" aria-pressed="false">Live</button><button data-f="hidden" aria-pressed="false">Hidden</button><button data-f="links" aria-pressed="false">Links</button></div>
 <div id="list"></div>
 </main>
@@ -113,10 +120,18 @@ const render=()=>{
  const c={pending:0,approved:0,hidden:0};data.reviews.forEach(r=>c[r.status]++);
  document.querySelectorAll('.tabs button').forEach(b=>{const f=b.dataset.f;b.setAttribute('aria-pressed',f===filter);b.textContent={pending:'Waiting',approved:'Live',hidden:'Hidden',links:'Links'}[f]+(f in c?` (${c[f]})`:'')});
  const L=$('#list');
- if(filter==='links'){L.innerHTML=links.length?links.map(i=>`<div class="box"><div class="meta"><b style="color:var(--ink)">${esc(i.name||'(no name)')}</b><span>${when(i.createdAt)}</span></div><div class="row"><span class="pill ${i.used?'p-approved':'p-pending'}">${i.used?'Review received':'Not used yet'}</span>${i.used?'':`<a class="btn" style="min-height:36px" target="_blank" rel="noopener" href="${waLink(i.token,i.name)}">Send again</a>`}</div></div>`).join(''):'<p class="empty muted">No links yet.</p>';return}
+ if(filter==='links'){L.innerHTML=links.length?links.map(i=>{
+  if(i.multi){const full=(i.uses||0)>=i.max,state=i.closed?'Closed':full?'Limit reached':'Open';
+   return `<div class="box" data-t="${i.token}"><div class="meta"><b style="color:var(--ink)">🔗 Shareable · ${esc(i.name||'No label')}</b><span>${when(i.createdAt)}</span></div>
+   <div class="row"><span class="pill ${state==='Open'?'p-approved':'p-hidden'}">${state}</span><b>${i.uses||0} of ${i.max}</b><span class="muted">reviews used</span></div>
+   <div class="link">${esc(reviewUrl(i.token))}</div>
+   <div class="row"><a class="btn wa" style="min-height:40px" target="_blank" rel="noopener" href="${waShare(i.token)}">Share on WhatsApp</a><button class="btn" data-l="copy">Copy link</button>
+   <label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:500">Limit <input class="lim" type="number" min="1" max="1000" value="${i.max}" style="width:80px"></label><button class="btn" data-l="limit">Save limit</button>
+   <button class="btn ${i.closed?'ok':'danger'}" data-l="${i.closed?'open':'close'}">${i.closed?'Reopen link':'Close link'}</button></div><p class="err" role="alert"></p></div>`}
+  return `<div class="box" data-t="${i.token}"><div class="meta"><b style="color:var(--ink)">👤 ${esc(i.name||'(no name)')}</b><span>${when(i.createdAt)}</span></div><div class="row"><span class="pill ${i.used?'p-approved':i.closed?'p-hidden':'p-pending'}">${i.used?'Review received':i.closed?'Closed':'Not used yet'}</span>${i.used||i.closed?'':`<a class="btn" style="min-height:36px" target="_blank" rel="noopener" href="${waLink(i.token,i.name)}">Send again</a><button class="btn danger" style="min-height:36px" data-l="close">Close link</button>`}</div><p class="err" role="alert"></p></div>`}).join(''):'<p class="empty muted">No links yet.</p>';return}
  const rs=data.reviews.filter(r=>r.status===filter);
  L.innerHTML=rs.length?rs.map(r=>{const a=r.answers||{},k=r.stars.filter(Boolean).length;return `<article class="box" data-id="${r.id}">
- <div class="meta"><span><span class="pill p-${r.status}">${{pending:'Waiting',approved:'Live',hidden:'Hidden'}[r.status]}</span>${r.featured?' <span class="pill p-pending">★ Featured</span>':''}</span><span>From link for ${esc(r.invite||'—')} · ${when(r.createdAt)}</span></div>
+ <div class="meta"><span><span class="pill p-${r.status}">${{pending:'Waiting',approved:'Live',hidden:'Hidden'}[r.status]}</span>${r.featured?' <span class="pill p-pending">★ Featured</span>':''}</span><span>${r.shared?'From shareable link'+(r.invite?' “'+esc(r.invite)+'”':''):'From link for '+esc(r.invite||'—')} · ${when(r.createdAt)}</span></div>
  <div class="stars" aria-label="${k} of 5 stars">${starHtml(r.stars)} <span class="muted" style="font-size:14px;letter-spacing:0">${k}/5</span></div>
  <div class="chips">${data.promises.map((p,i)=>`<span class="${r.stars[i]?'y':''}">${r.stars[i]?'✓':'✗'} ${esc(p)}</span>`).join('')}</div>
  <label>Shown as<input class="who" value="${esc(r.who)}" maxlength="80"></label>
@@ -137,9 +152,21 @@ $('#list').addEventListener('click',async e=>{const pl=e.target.closest('button[
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;filter==='links'?loadLinks():render()}));
 
 const reviewUrl=t=>location.origin+'/review/?t='+t;
+const waShare=t=>'https://wa.me/?text='+encodeURIComponent(`Had a session with me? I'd be grateful for a short review. It takes 2 minutes: ${reviewUrl(t)}`);
 const waLink=(t,n)=>'https://wa.me/?text='+encodeURIComponent(`Hi ${n||''}, thank you for our session 🙏 If it helped, I'd be grateful for a short review. It takes 2 minutes: ${reviewUrl(t)}`);
-$('#invF').addEventListener('submit',async e=>{e.preventDefault();const n=$('#invN').value.trim();const d=await api('admin/invite',{method:'POST',body:JSON.stringify({name:n})});if(!d.ok)return;
- $('#invL').textContent=reviewUrl(d.token);$('#invWA').href=waLink(d.token,n);$('#invOut').hidden=false;$('#invN').value=''});
+let kind='one';
+document.querySelector('.kind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;
+ document.querySelectorAll('.kind button').forEach(x=>x.setAttribute('aria-checked',x===b));
+ $('#maxL').hidden=kind!=='many';$('#invN').placeholder=kind==='many'?'Label, e.g. December group (only you see it)':'Client\'s first name';$('#invN').required=kind==='one';$('#invOut').hidden=true});
+$('#invF').addEventListener('submit',async e=>{e.preventDefault();const n=$('#invN').value.trim(),many=kind==='many';
+ const d=await api('admin/invite',{method:'POST',body:JSON.stringify(many?{name:n,shared:true,max:+$('#invMax').value}:{name:n})});if(!d.ok){$('#kindNote').textContent=d.error;return}
+ $('#invL').textContent=reviewUrl(d.token);$('#invWA').href=many?waShare(d.token):waLink(d.token,n);$('#invWA').textContent=many?'Share on WhatsApp':'Send on WhatsApp';$('#invOut').hidden=false;$('#invN').value='';
+ $('#kindNote').textContent=many?`Anyone with this link can leave a review, until ${+$('#invMax').value} reviews come in. You can change the limit or close it under Links. Every review still waits for your approval.`:'Every review still waits for your approval before it goes live.'});
+$('#list').addEventListener('click',async e=>{const b=e.target.closest('button[data-l]');if(!b)return;const box=b.closest('[data-t]'),t=box.dataset.t,a=b.dataset.l;
+ if(a==='copy'){try{await navigator.clipboard.writeText(reviewUrl(t));b.textContent='Copied'}catch(x){b.textContent='Select the link above'}setTimeout(()=>b.textContent='Copy link',2000);return}
+ if(a==='close'&&!confirm('Close this link? Nobody will be able to use it until you reopen it.'))return;
+ b.disabled=true;const d=await api('admin/link',{method:'POST',body:JSON.stringify({token:t,action:a,max:a==='limit'?+box.querySelector('.lim').value:undefined})});
+ if(!d.ok){box.querySelector('.err').textContent=d.error;b.disabled=false;return}await loadLinks()});
 $('#invCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#invL').textContent);$('#invCopy').textContent='Copied'}catch(e){$('#invCopy').textContent='Select and copy the link above'}setTimeout(()=>$('#invCopy').textContent='Copy link',2000)});
 
 S?api('admin/list').then(d=>{if(d.ok){data=d;$('#app').hidden=false;$('#out').hidden=false;render()}}).catch(()=>{}):startAuth();
