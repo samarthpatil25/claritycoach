@@ -39,7 +39,8 @@ async function openInvite(store, t) {
   if (!isTok(t, 24)) return { err: bad('This review link is not valid.', 404) };
   const inv = await store.get('t/' + t, { type: 'json' });
   if (!inv) return { err: bad('This review link is not valid.', 404) };
-  if (inv.used) return { err: bad('This review link has already been used. Thank you!', 410) };
+  if (inv.closed) return { err: bad('This review link has been closed. Thank you for your interest!', 410) };
+  if (inv.multi ? (inv.uses || 0) >= inv.max : inv.used) return { err: bad(inv.multi ? 'This review link has reached its limit. Thank you!' : 'This review link has already been used. Thank you!', 410) };
   return { inv };
 }
 
@@ -101,7 +102,7 @@ export async function handle(req, store) {
   if (method === 'GET' && path === 'invite') {
     const { inv, err } = await openInvite(store, url.searchParams.get('t') || '');
     if (err) return err;
-    return json({ ok: true, name: inv.name, promises: PROMISES, chunkSize: CHUNK, max: MAX_MEDIA });
+    return json({ ok: true, name: inv.multi ? '' : inv.name, promises: PROMISES, chunkSize: CHUNK, max: MAX_MEDIA });
   }
 
   if (method === 'POST' && path === 'media/start') {
@@ -156,9 +157,12 @@ export async function handle(req, store) {
     }
     if (!text && !media) return bad('Please write a few lines, or add a voice note or video.');
     const id = Date.now().toString(36) + rid(4);
-    const review = { id, createdAt: Date.now(), status: 'pending', featured: false, stars, answers, text, original: text, headline, who: answers.name || 'Anonymous', media, invite: inv.name };
+    const review = { id, createdAt: Date.now(), status: 'pending', featured: false, stars, answers, text, original: text, headline, who: answers.name || 'Anonymous', media, invite: inv.name, shared: !!inv.multi };
     await store.setJSON('r/' + id, review);
-    await store.setJSON('t/' + t, { ...inv, used: true, review: id, usedAt: Date.now() });
+    if (inv.multi) {
+      const fresh = (await store.get('t/' + t, { type: 'json' })) || inv;
+      await store.setJSON('t/' + t, { ...fresh, uses: (fresh.uses || 0) + 1, lastAt: Date.now() });
+    } else await store.setJSON('t/' + t, { ...inv, used: true, review: id, usedAt: Date.now() });
     return json({ ok: true });
   }
 
@@ -214,8 +218,28 @@ export async function handle(req, store) {
     if (method === 'POST' && path === 'admin/invite') {
       const name = clean(body.name, 40);
       const token = rid(12);
-      await store.setJSON('t/' + token, { name, createdAt: Date.now(), used: false });
+      if (body.shared) {
+        const max = Math.floor(+body.max);
+        if (!(max >= 1 && max <= 1000)) return bad('Set a limit between 1 and 1000 reviews.');
+        await store.setJSON('t/' + token, { name, createdAt: Date.now(), multi: true, max, uses: 0, closed: false });
+      } else await store.setJSON('t/' + token, { name, createdAt: Date.now(), used: false });
       return json({ ok: true, token });
+    }
+
+    if (method === 'POST' && path === 'admin/link') {
+      const token = String(body.token || '');
+      if (!isTok(token, 24)) return bad('Link not found.', 404);
+      const inv = await store.get('t/' + token, { type: 'json' });
+      if (!inv) return bad('Link not found.', 404);
+      if (body.action === 'close') inv.closed = true;
+      else if (body.action === 'open') inv.closed = false;
+      else if (body.action === 'limit' && inv.multi) {
+        const max = Math.floor(+body.max);
+        if (!(max >= 1 && max <= 1000)) return bad('Set a limit between 1 and 1000 reviews.');
+        inv.max = max;
+      } else return bad('Unknown action');
+      await store.setJSON('t/' + token, inv);
+      return json({ ok: true, invite: { token, ...inv } });
     }
 
     if (method === 'GET' && path === 'admin/invites') {
