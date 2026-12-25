@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#121216">
+<title>Share your experience · Moreway</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121216;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.1);--ink:#F3EDE4;--muted:#A8A198;--amber:#F5B04F;--amber-ink:#1B1009;--serif:'Fraunces',Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60vw 50vw at 10% -10%,rgba(90,52,32,.55),transparent 70%),radial-gradient(50vw 40vw at 110% 40%,rgba(59,36,23,.6),transparent 70%)}
+.wrap{max-width:680px;margin:0 auto;padding:28px 20px 80px}
+.logo{font-family:var(--serif);font-weight:600;font-size:22px;color:var(--ink);text-decoration:none}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,6vw,42px);line-height:1.1;margin:26px 0 10px}
+h2{font-family:var(--serif);font-weight:600;font-size:22px;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 26px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:16px}
+.step .n{font-size:13px;color:var(--amber);font-weight:600;letter-spacing:.02em}
+.hint{color:var(--muted);font-size:14px;margin:0 0 16px}
+.stars{display:grid;gap:10px}
+.st{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;text-align:left;width:100%;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:10px 14px;color:var(--ink);font:inherit;cursor:pointer;min-height:64px}
+.st .i{font-size:32px;line-height:1;color:rgba(255,255,255,.18);transition:color .2s,transform .2s,text-shadow .2s}
+.st[aria-pressed=true]{border-color:rgba(245,176,79,.55);background:rgba(245,176,79,.08)}
+.st[aria-pressed=true] .i{color:var(--amber);transform:scale(1.12);text-shadow:0 0 16px rgba(245,176,79,.7)}
+.st b{display:block;font-weight:600}.st small{color:var(--muted);font-size:13.5px}
+.score{margin:14px 0 0;font-weight:500}.score span{color:var(--amber);letter-spacing:2px}
+label{display:grid;gap:6px;font-size:14.5px;font-weight:500;margin-bottom:14px}
+label small{font-weight:400;color:var(--muted)}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+textarea{resize:vertical;min-height:84px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.preview{white-space:pre-wrap}
+.rec{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:999px;border:0;font:600 16px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.btn.main{background:linear-gradient(110deg,#FF7A45,#FF9450 45%,#F5B04F);color:var(--amber-ink);width:100%;font-size:17px;min-height:56px}
+.btn.main:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.2)}
+.btn.rec-on{background:#e5484d;color:#fff}
+.script{margin:0 0 14px;padding:0 0 0 20px;color:var(--muted);font-size:14.5px}
+.script li{margin:3px 0}
+audio{width:100%;margin-top:10px}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:400;color:var(--muted);font-size:14.5px}
+.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#F5B04F}
+.nm{border:0;padding:0;margin:0 0 14px}.nm legend{font-size:14.5px;font-weight:500;margin-bottom:8px}
+.opt{display:flex;align-items:center;gap:12px;font-weight:400;min-height:48px;padding:0 14px;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03);cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:#F5B04F;margin:0}
+.opt:has(input:checked){border-color:rgba(245,176,79,.55);background:rgba(245,176,79,.08)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mode{display:grid;justify-items:start;gap:4px;text-align:left;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.mode b{font-weight:600}.mode small{color:var(--muted);font-size:13px;line-height:1.35}
+.mode .mi{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);margin-bottom:4px}
+.mode .mi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mode[aria-checked=true]{border-color:rgba(245,176,79,.6);background:rgba(245,176,79,.08)}.mode[aria-checked=true] .mi{background:var(--amber);color:var(--amber-ink)}
+.fmt{background:rgba(245,176,79,.07);border:1px solid rgba(245,176,79,.3);border-radius:14px;padding:16px;margin:6px 0 16px}
+.fmt ol{margin:10px 0 0;padding:0;list-style:none;counter-reset:f;display:grid;gap:8px}
+.fmt li{counter-increment:f;display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:15px}
+.fmt li::before{content:counter(f);width:24px;height:24px;border-radius:50%;background:var(--amber);color:var(--amber-ink);display:grid;place-items:center;font-size:13px;font-weight:700}
+.fmt li i{font-style:normal;color:var(--muted)}
+.cam{position:relative;border-radius:16px;overflow:hidden;background:#000;margin-bottom:12px;aspect-ratio:3/4;max-height:70vh}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.prompt{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(10,8,12,.72);backdrop-filter:blur(6px);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.prompt span{font-size:12px;color:var(--amber);grid-column:1}.prompt b{font-weight:500;font-size:15px;line-height:1.35;grid-column:1}
+.prompt button{grid-row:1/3;grid-column:2;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:var(--amber);color:var(--amber-ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.tag{position:absolute;top:10px;left:10px;background:#e5484d;color:#fff;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-size:96px;color:#fff;background:rgba(0,0,0,.35)}
+#playV{width:100%;border-radius:14px;margin-top:10px;background:#000;max-height:70vh}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:var(--amber);transition:width .2s}
+@media(max-width:520px){.modes{grid-template-columns:minmax(0,1fr)}.mode{grid-template-columns:38px minmax(0,1fr);justify-items:stretch;align-items:center;column-gap:12px}.mode .mi{grid-row:1/3;margin:0}}
+.err{color:#ff8a80;font-size:14.5px;margin:10px 0 0;min-height:1em}
+.center{text-align:center}
+.msg{margin-top:40px}
+.msg .big{font-size:54px;line-height:1}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr)}.step{padding:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="logo" href="https://moreway.in/">Moreway</a>
+
+<div id="loading" class="center msg"><p class="lead">Opening your review page…</p></div>
+
+<div id="bad" class="center msg" hidden>
+<div class="big" aria-hidden="true">🔒</div>
+<h1 style="font-size:28px">This link doesn't work</h1>
+<p class="lead" id="badmsg">This page opens from the private link Tanishq sends you after your session.</p>
+<a class="btn ghost" href="https://wa.me/917665960969?text=Hi%20Tanishq%2C%20my%20review%20link%20isn%27t%20working.">Message Tanishq on WhatsApp</a>
+</div>
+
+<form id="form" hidden novalidate>
+<h1 id="hello">How was your session?</h1>
+<p class="lead">Two minutes, in your own words. Tanishq reads every review before it goes on moreway.in, and nothing goes up without your OK below.</p>
+
+<section class="step">
+<div class="n">Step 1 of 4</div>
+<h2>Give a star for each promise that was kept</h2>
+<p class="hint">Tap every one that was true for you. Leave a star empty if it wasn't.</p>
+<div class="stars" id="stars"></div>
+<p class="score" id="score"></p>
+</section>
+
+<section class="step">
+<div class="n">Step 2 of 4</div>
+<h2>A little about you</h2>
+<p class="hint">Only what you're comfortable sharing.</p>
+<fieldset class="nm"><legend>Should your name appear with your review?</legend>
+<label class="opt"><input type="radio" name="showname" value="yes"> Yes, show my name</label>
+<label class="opt"><input type="radio" name="showname" value="no" checked> No, keep me anonymous</label></fieldset>
+<label id="nameL" hidden>Your name, as it should appear <small>(first name is enough)</small><input id="q-name" maxlength="40" autocomplete="given-name" placeholder="e.g. Rahul"></label>
+<div class="row">
+<label>Age<input id="q-age" inputmode="numeric" maxlength="2" placeholder="e.g. 29"></label>
+<label>Gender<select id="q-gender"><option value="">Prefer not to say</option><option>male</option><option>female</option><option>non-binary</option></select></label>
+</div>
+</section>
+
+<section class="step">
+<div class="n">Step 3 of 4</div>
+<h2>How would you like to share your story?</h2>
+<p class="hint">Pick whichever feels easiest. All three are equally valuable.</p>
+<div class="modes" role="radiogroup" aria-label="How to share">
+<button type="button" class="mode" role="radio" aria-checked="true" data-m="write"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></span><b>Write it</b><small>Answer a few short questions</small></button>
+<button type="button" class="mode" role="radio" aria-checked="false" data-m="audio"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>Voice note</b><small>Speak for 30–90 seconds</small></button>
+<button type="button" class="mode" role="radio" aria-checked="false" data-m="video"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></span><b>Video</b><small>Record yourself for 30–90 seconds</small></button>
+</div>
+</section>
+
+<section class="step" id="p-write">
+<div class="n">Step 4 of 4</div>
+<h2>Your story</h2>
+<p class="hint">Short answers are perfect. We turn them into one paragraph for you.</p>
+<label>What were you going through before the session?<textarea id="q-problem" rows="2" maxlength="700" placeholder="e.g. overthinking every decision about my relationship"></textarea></label>
+<label>For how long?<input id="q-duration" maxlength="60" placeholder="e.g. 2 years"></label>
+<label>What did we find in the session?<textarea id="q-root" rows="2" maxlength="700" placeholder="e.g. the real root was my fear of being left, not the fights"></textarea></label>
+<label>What changed after the session?<textarea id="q-after" rows="2" maxlength="700" placeholder="e.g. the situation finally got solved"></textarea></label>
+<label>What's your long-term plan so it doesn't come back?<textarea id="q-plan" rows="2" maxlength="700" placeholder="e.g. I know what to do the moment the loop starts"></textarea></label>
+<label>How do you feel now, in a few words?<input id="q-now" maxlength="200" placeholder="e.g. strong and clear"></label>
+<h2 style="margin-top:8px">Your review</h2>
+<p class="hint">This is how it will read. Change any words you like.</p>
+<textarea id="text" rows="7" maxlength="2500" class="preview"></textarea>
+</section>
+
+<section class="step" id="p-media" hidden>
+<div class="n">Step 4 of 4</div>
+<h2 id="mTitle">Record your voice note</h2>
+<div class="fmt">
+<b>Before you start, say it in this order</b>
+<ol id="fmt"></ol>
+<p class="hint" id="fmtTip" style="margin:8px 0 0">30 to 90 seconds is perfect. 2 minutes at most.</p>
+</div>
+<div id="cam" class="cam" hidden>
+<video id="live" playsinline muted autoplay></video>
+<div class="prompt" id="prompt"><span id="pN"></span><b id="pT"></b><button type="button" id="pNext">Next ›</button></div>
+<div class="tag" id="recTag" hidden>● REC <span id="vT">0:00</span></div>
+<div class="count" id="count" hidden></div>
+</div>
+<div class="rec">
+<button type="button" class="btn ghost" id="recBtn">● Start recording</button><span id="recT" class="hint" style="margin:0"></span>
+<label class="btn ghost" style="margin:0;font-weight:600"><span id="upL">Upload a file</span><input id="file" type="file" hidden></label>
+</div>
+<p class="hint" id="camNote" hidden style="margin:10px 0 0">Your camera opens when you tap Start. A 3-second countdown gives you time to get ready.</p>
+<audio id="playA" controls hidden></audio>
+<video id="playV" controls playsinline hidden></video>
+<button type="button" class="btn ghost" id="clearV" hidden style="margin-top:8px">Remove and record again</button>
+<label style="margin-top:16px">Sum it up in one line <small>(optional, shown above your recording)</small><input id="headline" maxlength="160" placeholder="e.g. Two years of overthinking, finally quiet"></label>
+<p class="hint" id="anonWarn" hidden style="color:#F5B04F;margin:4px 0 0">You chose to stay anonymous, but a video shows your face. If you want to stay private, a voice note may be better.</p>
+</section>
+
+<section class="step">
+<label class="check" style="margin-bottom:16px"><input type="checkbox" id="consent"> I agree that Tanishq can show this review on moreway.in, including my voice note or video if I added one, with or without my name as I chose above.</label>
+<button class="btn main" id="send" type="submit">Send my review</button>
+<div class="bar" id="upBar" hidden><i></i></div>
+<p class="err" id="err" role="alert"></p>
+</section>
+</form>
+
+<div id="done" class="center msg" hidden>
+<div class="big" aria-hidden="true">🙏</div>
+<h1>Thank you.</h1>
+<p class="lead">Your review has reached Tanishq. Once he's read it, it will appear on moreway.in/reviews.</p>
+</div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const t=new URLSearchParams(location.search).get('t')||'';
+const P=[['Confidentiality','What I shared stayed private'],['Trust','I felt safe and never judged'],['Understanding','He truly understood my situation'],['Root found','We found the real cause, not just symptoms'],['Lasting solution','I left with a plan for the long term']];
+const FMT=[['"I\'m [age], [male / female]."','Who you are'],['"Before the session, I was going through [problem] for [how long]."','Before'],['"In the session, we found [the real root of it]."','What we found'],['"After the session, [what changed]."','After'],['"For the long term, [your plan so it doesn\'t come back]."','Long-term plan'],['"Today I feel [how you feel now]."','Now']];
+const on=[false,false,false,false,false];
+let edited=false,media=null,mode='write',CH=3*1024*1024,MAX={audio:15*1024*1024,video:60*1024*1024};
+
+const show=id=>['loading','bad','form','done'].forEach(x=>$('#'+x).hidden=x!==id);
+fetch('/api/reviews/invite?t='+encodeURIComponent(t)).then(r=>r.json()).then(d=>{
+ if(!d.ok){$('#badmsg').textContent=d.error||$('#badmsg').textContent;show('bad');return}
+ if(d.name)$('#hello').textContent=`${d.name}, how was your session?`;
+ if(d.chunkSize)CH=d.chunkSize;if(d.max)MAX=d.max;
+ show('form');
+}).catch(()=>{$('#badmsg').textContent='We couldn\'t open the page. Check your internet and try again.';show('bad')});
+
+/* stars */
+$('#stars').innerHTML=P.map(([n,d],i)=>`<button type="button" class="st" aria-pressed="false" data-i="${i}"><span class="i" aria-hidden="true">★</span><span><b>${n}</b><small>${d}</small></span></button>`).join('');
+const score=()=>{const k=on.filter(Boolean).length;$('#score').innerHTML=k?`Your rating: <span>${'★'.repeat(k)}${'☆'.repeat(5-k)}</span> ${k} of 5`:'Tap the promises that were kept.'};
+$('#stars').addEventListener('click',e=>{const b=e.target.closest('.st');if(!b)return;const i=+b.dataset.i;on[i]=!on[i];b.setAttribute('aria-pressed',on[i]);score()});score();
+
+/* name choice */
+const showName=()=>document.querySelector('input[name=showname]:checked').value==='yes';
+const warn=()=>{$('#anonWarn').hidden=!(mode==='video'&&!showName())};
+document.querySelectorAll('input[name=showname]').forEach(r=>r.addEventListener('change',()=>{$('#nameL').hidden=!showName();if(showName())$('#q-name').focus();warn()}));
+
+/* format list */
+$('#fmt').innerHTML=FMT.map(([a,b])=>`<li><span>${a} <i>· ${b}</i></span></li>`).join('');
+
+/* mode */
+const setMode=m=>{if(m===mode)return;stopAll();clearMedia();mode=m;
+ document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-checked',b.dataset.m===m));
+ $('#p-write').hidden=m!=='write';$('#p-media').hidden=m==='write';
+ $('#mTitle').textContent=m==='video'?'Record your video':'Record your voice note';
+ $('#recBtn').textContent=m==='video'?'● Start camera':'● Start recording';
+ $('#camNote').hidden=m!=='video';$('#file').accept=m==='video'?'video/*':'audio/*';
+ $('#upL').textContent=m==='video'?'Upload a video':'Upload a voice note';warn()};
+document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b)setMode(b.dataset.m)});
+
+/* paragraph */
+const v=id=>$(id).value.replace(/\s+/g,' ').trim();
+const strip=s=>s.replace(/[\s.!,;:]+$/,'');
+const low=s=>!s?s:/^(I\b|I'|[A-Z]{2})/.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1);
+const compose=()=>{const age=v('#q-age').replace(/\D/g,''),g=$('#q-gender').value,out=[];
+ if(age||g)out.push(`I'm ${[age,g].filter(Boolean).join(', ')}.`);
+ const p=strip(v('#q-problem')),du=strip(v('#q-duration'));
+ if(p)out.push(`I was going through ${low(p)}${du?' for '+low(du):''}.`);
+ const r=strip(v('#q-root'));if(r)out.push(`In the session, we found ${low(r)}.`);
+ const a=strip(v('#q-after'));if(a)out.push(`After the session, ${low(a)}.`);
+ const pl=strip(v('#q-plan'));if(pl)out.push(`For the long term, ${low(pl)}.`);
+ const n=strip(v('#q-now'));if(n)out.push(`Today I feel ${low(n)}.`);
+ return out.join(' ')};
+const sync=()=>{if(!edited)$('#text').value=compose()};
+['#q-age','#q-gender','#q-problem','#q-duration','#q-root','#q-after','#q-plan','#q-now'].forEach(s=>$(s).addEventListener('input',sync));
+$('#q-age').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,2)});
+$('#text').addEventListener('input',()=>{edited=$('#text').value.trim()!==''&&$('#text').value!==compose()});
+
+/* recording */
+let rec=null,stream=null,chunks=[],timer=null,secs=0,step=0,cdT=null;
+const err=m=>{$('#err').textContent=m||''};
+const fmtT=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const stopStream=()=>{if(stream){stream.getTracks().forEach(x=>x.stop());stream=null}$('#cam').hidden=true;$('#live').srcObject=null};
+const stopAll=()=>{clearInterval(cdT);if(rec&&rec.state==='recording'){rec.onstop=null;rec.stop()}rec=null;clearInterval(timer);stopStream();$('#recT').textContent=''};
+const clearMedia=()=>{media=null;['#playA','#playV'].forEach(s=>{$(s).hidden=true;$(s).removeAttribute('src')});$('#clearV').hidden=true;$('#file').value='';
+ $('#recBtn').hidden=false;$('#recBtn').classList.remove('rec-on');$('#recBtn').textContent=mode==='video'?'● Start camera':'● Start recording'};
+const setMedia=blob=>{const kind=mode==='video'?'video':'audio';
+ if(!blob.type.startsWith(kind+'/')){err(kind==='video'?'Please choose a video file.':'Please choose an audio file.');return}
+ if(blob.size>MAX[kind]){err(kind==='video'?'That video is too big. Please keep it under 2 minutes, or record it here.':'That voice note is too long. Please keep it under 2 minutes.');return}
+ media={blob,kind};const el=kind==='video'?$('#playV'):$('#playA');(function(m){m.addEventListener('loadedmetadata',function f(){if(m.duration===Infinity){m.currentTime=1e7;m.addEventListener('timeupdate',function g(){m.removeEventListener('timeupdate',g);m.currentTime=0},{once:true})}m.removeEventListener('loadedmetadata',f)})})(el);el.src=URL.createObjectURL(blob);el.hidden=false;$('#clearV').hidden=false;$('#recBtn').hidden=true;err()};
+const showPrompt=()=>{$('#pN').textContent=`Say ${step+1} of ${FMT.length} · ${FMT[step][1]}`;$('#pT').textContent=FMT[step][0];$('#pNext').textContent=step<FMT.length-1?'Next ›':'Done ■'};
+$('#pNext').addEventListener('click',()=>{if(step<FMT.length-1){step++;showPrompt()}else if(rec&&rec.state==='recording')rec.stop()});
+const begin=()=>{chunks=[];const opts=mode==='video'?{videoBitsPerSecond:1400000,audioBitsPerSecond:96000}:{audioBitsPerSecond:64000};
+ try{rec=new MediaRecorder(stream,opts)}catch(e){rec=new MediaRecorder(stream)}
+ rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ rec.onstop=()=>{clearInterval(timer);const type=(rec.mimeType||(mode==='video'?'video/webm':'audio/webm')).split(';')[0];stopStream();$('#recTag').hidden=true;$('#recT').textContent='';$('#recBtn').classList.remove('rec-on');setMedia(new Blob(chunks,{type}))};
+ rec.start(1000);secs=0;$('#recBtn').textContent='■ Stop';$('#recBtn').classList.add('rec-on');$('#recTag').hidden=mode!=='video';
+ timer=setInterval(()=>{secs++;$('#recT').textContent=fmtT(secs);$('#vT').textContent=fmtT(secs);if(secs>=120)rec.stop()},1000)};
+$('#recBtn').addEventListener('click',async()=>{err();
+ if(rec&&rec.state==='recording'){rec.stop();return}
+ if(!window.MediaRecorder||!navigator.mediaDevices){err('Recording isn\'t supported in this browser. Please upload a file instead.');return}
+ try{stream=await navigator.mediaDevices.getUserMedia(mode==='video'?{audio:true,video:{facingMode:'user',width:{ideal:720},height:{ideal:960}}}:{audio:true})}
+ catch(e){err(mode==='video'?'Your browser didn\'t allow the camera. You can upload a video instead.':'Your browser didn\'t allow the microphone. You can upload a voice note instead.');return}
+ if(mode==='audio'){begin();return}
+ $('#cam').hidden=false;$('#live').srcObject=stream;step=0;showPrompt();$('#cam').scrollIntoView({block:'center',behavior:'smooth'});
+ let c=3;$('#count').hidden=false;$('#count').textContent=c;$('#recBtn').textContent='Get ready…';
+ cdT=setInterval(()=>{c--;if(c>0){$('#count').textContent=c;return}clearInterval(cdT);$('#count').hidden=true;begin()},1000)});
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];if(f){stopAll();setMedia(f)}});
+$('#clearV').addEventListener('click',()=>{stopAll();clearMedia()});
+
+/* submit */
+const toB64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+const post=async(path,body)=>{for(let i=0;i<3;i++){try{const r=await fetch('/api/reviews/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(d.ok||r.status<500)return d}catch(e){}await new Promise(r=>setTimeout(r,1200*(i+1)))}return{ok:false,error:'Connection problem. Please try again.'}};
+$('#form').addEventListener('submit',async e=>{e.preventDefault();err();
+ const text=mode==='write'?$('#text').value.trim():'';
+ if(!on.some(Boolean)&&!confirm('You haven\'t given any stars. Send anyway?'))return;
+ if(mode==='write'&&!text){err('Please answer a few of the questions above.');return}
+ if(mode!=='write'&&!media){err(mode==='video'?'Please record or upload your video first.':'Please record or upload your voice note first.');return}
+ if(showName()&&!v('#q-name')){err('Please type the name you want shown, or choose "No, keep me anonymous".');return}
+ if(!$('#consent').checked){err('Please tick the box so Tanishq can show your review.');return}
+ const b=$('#send'),bar=$('#upBar');b.disabled=true;b.textContent='Sending…';
+ try{let m=null;
+  if(media){const blob=media.blob;bar.hidden=false;
+   const s=await post('media/start',{token:t,kind:media.kind,type:blob.type,size:blob.size});if(!s.ok)throw new Error(s.error);
+   const n=Math.ceil(blob.size/s.chunkSize);
+   for(let i=0;i<n;i++){b.textContent=`Uploading… ${Math.round(i/n*100)}%`;bar.firstElementChild.style.width=(i/n*100)+'%';
+    const d=await post('media/chunk',{token:t,mid:s.mid,n:i,data:await toB64(blob.slice(i*s.chunkSize,(i+1)*s.chunkSize))});if(!d.ok)throw new Error(d.error)}
+   bar.firstElementChild.style.width='100%';m={mid:s.mid}}
+  b.textContent='Sending…';
+  const d=await post('submit',{token:t,stars:on,consent:true,text,headline:mode==='write'?'':v('#headline'),media:m,
+   answers:{showName:showName(),name:showName()?v('#q-name'):'',age:v('#q-age'),gender:$('#q-gender').value,problem:v('#q-problem'),duration:v('#q-duration'),root:v('#q-root'),after:v('#q-after'),plan:v('#q-plan'),now:v('#q-now')}});
+  if(!d.ok)throw new Error(d.error);show('done');scrollTo(0,0);
+ }catch(x){err(x.message||'Something went wrong. Please try again.');b.disabled=false;b.textContent='Send my review';bar.hidden=true}});
+}
+</script>
+</body>
+</html>
