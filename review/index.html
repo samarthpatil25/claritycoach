@@ -51,7 +51,11 @@ audio{width:100%;margin-top:10px}
 .check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#F5B04F}
 .nm{border:0;padding:0;margin:0 0 14px}.nm legend{font-size:14.5px;font-weight:500;margin-bottom:8px}
 .opt{display:flex;align-items:center;gap:12px;font-weight:400;min-height:48px;padding:0 14px;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03);cursor:pointer}
-.opt input{width:20px;height:20px;accent-color:#F5B04F;margin:0}
+.opt input{width:20px;height:20px;accent-color:#F5B04F;margin:0;flex:none}
+.opt span{display:grid;gap:1px;padding:8px 0}.opt small{color:var(--muted);font-size:13px}
+.feat{font-style:normal;font-size:11.5px;font-weight:600;color:var(--amber-ink);background:var(--amber);padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:1px}
+.saved{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 0;min-height:18px}
+.back{background:rgba(67,160,71,.12);border:1px solid rgba(67,160,71,.4);color:#cfe9d0;border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 14px}
 .opt:has(input:checked){border-color:rgba(245,176,79,.55);background:rgba(245,176,79,.08)}
 .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .mode{display:grid;justify-items:start;gap:4px;text-align:left;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
@@ -110,10 +114,12 @@ audio{width:100%;margin-top:10px}
 <div class="n">Step 2 of 4</div>
 <h2>A little about you</h2>
 <p class="hint">Only what you're comfortable sharing.</p>
-<fieldset class="nm"><legend>Should your name appear with your review?</legend>
-<label class="opt"><input type="radio" name="showname" value="yes"> Yes, show my name</label>
-<label class="opt"><input type="radio" name="showname" value="no" checked> No, keep me anonymous</label></fieldset>
-<label id="nameL" hidden>Your name, as it should appear <small>(first name is enough)</small><input id="q-name" maxlength="40" autocomplete="given-name" placeholder="e.g. Rahul"></label>
+<label>Your full name <small>(you choose below how much of it is shown)</small><input id="q-name" maxlength="60" autocomplete="name" placeholder="e.g. Samarth Patil"></label>
+<fieldset class="nm"><legend>How should your name appear on your review?</legend>
+<label class="opt"><input type="radio" name="namestyle" value="first"><span><b>First name only</b><small id="ex-first">e.g. Samarth</small></span></label>
+<label class="opt"><input type="radio" name="namestyle" value="masked"><span><b>Full name, some letters hidden</b><small id="ex-masked">e.g. Sama**h Pat*l</small></span></label>
+<label class="opt"><input type="radio" name="namestyle" value="full" checked><span><b>Full name <em class="feat">Can be featured</em></b><small id="ex-full">e.g. Samarth Patil</small></span></label>
+</fieldset>
 <div class="row">
 <label>Age<input id="q-age" inputmode="numeric" maxlength="2" placeholder="e.g. 29"></label>
 <label>Gender<select id="q-gender"><option value="">Prefer not to say</option><option>male</option><option>female</option><option>non-binary</option></select></label>
@@ -169,13 +175,14 @@ audio{width:100%;margin-top:10px}
 <video id="playV" controls playsinline hidden></video>
 <button type="button" class="btn ghost" id="clearV" hidden style="margin-top:8px">Remove and record again</button>
 <label style="margin-top:16px">Sum it up in one line <small>(optional, shown above your recording)</small><input id="headline" maxlength="160" placeholder="e.g. Two years of overthinking, finally quiet"></label>
-<p class="hint" id="anonWarn" hidden style="color:#F5B04F;margin:4px 0 0">You chose to stay anonymous, but a video shows your face. If you want to stay private, a voice note may be better.</p>
+<p class="hint" id="anonWarn" hidden style="color:#F5B04F;margin:4px 0 0">A video shows your face, even if only part of your name is shown. If you'd like to stay more private, a voice note may be better.</p>
 </section>
 
 <section class="step">
-<label class="check" style="margin-bottom:16px"><input type="checkbox" id="consent"> I agree that Tanishq can show this review on moreway.in, including my voice note or video if I added one, with or without my name as I chose above.</label>
+<label class="check" style="margin-bottom:16px"><input type="checkbox" id="consent"> I agree that Tanishq can show this review on moreway.in, including my voice note or video if I added one, with my name shown the way I chose above.</label>
 <button class="btn main" id="send" type="submit">Send my review</button>
 <div class="bar" id="upBar" hidden><i></i></div>
+<p class="saved" id="saved" aria-live="polite"></p>
 <p class="err" id="err" role="alert"></p>
 </section>
 </form>
@@ -201,7 +208,7 @@ fetch('/api/reviews/invite?t='+encodeURIComponent(t)).then(r=>r.json()).then(d=>
  if(!d.ok){$('#badmsg').textContent=d.error||$('#badmsg').textContent;show('bad');return}
  if(d.name)$('#hello').textContent=`${d.name}, how was your session?`;
  if(d.chunkSize)CH=d.chunkSize;if(d.max)MAX=d.max;
- show('form');
+ show('form');examples();restore();
 }).catch(()=>{$('#badmsg').textContent='We couldn\'t open the page. Check your internet and try again.';show('bad')});
 
 /* stars */
@@ -210,9 +217,14 @@ const score=()=>{const k=on.filter(Boolean).length;$('#score').innerHTML=k?`Your
 $('#stars').addEventListener('click',e=>{const b=e.target.closest('.st');if(!b)return;const i=+b.dataset.i;on[i]=!on[i];b.setAttribute('aria-pressed',on[i]);score()});score();
 
 /* name choice */
-const showName=()=>document.querySelector('input[name=showname]:checked').value==='yes';
-const warn=()=>{$('#anonWarn').hidden=!(mode==='video'&&!showName())};
-document.querySelectorAll('input[name=showname]').forEach(r=>r.addEventListener('change',()=>{$('#nameL').hidden=!showName();if(showName())$('#q-name').focus();warn()}));
+const nameStyle=()=>(document.querySelector('input[name=namestyle]:checked')||{}).value||'full';
+const cap=w=>w.charAt(0).toUpperCase()+w.slice(1);
+const maskW=w=>{const n=w.length;if(n<=3)return w.charAt(0)+'*'.repeat(n-1);const k=Math.ceil(n/2);return w.slice(0,k)+'*'.repeat(n-k-1)+w.charAt(n-1)};
+const shown=(name,st)=>{const ws=name.replace(/\s+/g,' ').trim().split(' ').filter(Boolean).map(cap);if(!ws.length)return '';return st==='first'?ws[0]:st==='masked'?ws.map(maskW).join(' '):ws.join(' ')};
+const examples=()=>{const n=v('#q-name')||'Samarth Patil';['first','masked','full'].forEach(k=>$('#ex-'+k).textContent=(v('#q-name')?'Shown as: ':'e.g. ')+shown(n,k))};
+const warn=()=>{$('#anonWarn').hidden=!(mode==='video'&&nameStyle()!=='full')};
+document.querySelectorAll('input[name=namestyle]').forEach(r=>r.addEventListener('change',warn));
+$('#q-name').addEventListener('input',examples);
 
 /* format list */
 $('#fmt').innerHTML=FMT.map(([a,b])=>`<li><span>${a} <i>· ${b}</i></span></li>`).join('');
@@ -245,18 +257,38 @@ const sync=()=>{if(!edited)$('#text').value=compose()};
 $('#q-age').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,2)});
 $('#text').addEventListener('input',()=>{edited=$('#text').value.trim()!==''&&$('#text').value!==compose()});
 
+/* autosave: keeps everything on this phone until it's sent (text in localStorage, recordings in IndexedDB) */
+const KEY='mw-review-'+t;let restoring=false,saveT=null;
+const IDB=()=>new Promise((res,rej)=>{try{const q=indexedDB.open('mw-review',1);q.onupgradeneeded=()=>q.result.createObjectStore('media');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});
+const idb=async(fn)=>{try{const db=await IDB();return await new Promise((res,rej)=>{const tx=db.transaction('media','readwrite'),st=tx.objectStore('media'),q=fn(st);tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)})}catch(e){return null}};
+const snap=()=>({on,nameStyle:nameStyle(),name:$('#q-name').value,age:$('#q-age').value,gender:$('#q-gender').value,mode,problem:$('#q-problem').value,duration:$('#q-duration').value,root:$('#q-root').value,after:$('#q-after').value,plan:$('#q-plan').value,now:$('#q-now').value,text:$('#text').value,edited,headline:$('#headline').value,consent:$('#consent').checked,ts:Date.now()});
+const saveNow=()=>{if(restoring)return;try{localStorage.setItem(KEY,JSON.stringify(snap()));$('#saved').textContent='✓ Saved on this phone. You can close this page and come back to finish.'}catch(e){}};
+const save=()=>{clearTimeout(saveT);saveT=setTimeout(saveNow,300)};
+['input','change'].forEach(ev=>$('#form').addEventListener(ev,save));$('#form').addEventListener('click',()=>setTimeout(save,0));
+addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
+const restore=async()=>{let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ const m=await idb(st=>st.get(t));if(!d&&!m)return;restoring=true;
+ if(d){(d.on||[]).forEach((x,i)=>{on[i]=!!x;const b=document.querySelector(`.st[data-i="${i}"]`);if(b)b.setAttribute('aria-pressed',on[i])});score();
+  const ns=document.querySelector(`input[name=namestyle][value="${d.nameStyle}"]`);if(ns)ns.checked=true;
+  [['#q-name','name'],['#q-age','age'],['#q-gender','gender'],['#q-problem','problem'],['#q-duration','duration'],['#q-root','root'],['#q-after','after'],['#q-plan','plan'],['#q-now','now'],['#headline','headline']].forEach(([s,k])=>{if(d[k]!=null)$(s).value=d[k]});
+  $('#consent').checked=!!d.consent;if(d.mode&&d.mode!=='write')setMode(d.mode);
+  edited=!!d.edited;$('#text').value=edited?d.text:compose();examples()}
+ if(m&&m.blob&&m.kind===(mode==='video'?'video':'audio')&&mode!=='write')setMedia(m.blob,true);
+ restoring=false;const n=document.createElement('p');n.className='back';n.textContent='Welcome back. We kept everything you wrote'+(m&&m.blob&&mode!=='write'?' and your recording':'')+', so you can carry on.';$('#form').prepend(n)};
+const forget=()=>{try{localStorage.removeItem(KEY)}catch(e){}idb(st=>st.delete(t))};
+
 /* recording */
 let rec=null,stream=null,chunks=[],timer=null,secs=0,step=0,cdT=null;
 const err=m=>{$('#err').textContent=m||''};
 const fmtT=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 const stopStream=()=>{if(stream){stream.getTracks().forEach(x=>x.stop());stream=null}$('#cam').hidden=true;$('#live').srcObject=null};
 const stopAll=()=>{clearInterval(cdT);if(rec&&rec.state==='recording'){rec.onstop=null;rec.stop()}rec=null;clearInterval(timer);stopStream();$('#recT').textContent=''};
-const clearMedia=()=>{media=null;['#playA','#playV'].forEach(s=>{$(s).hidden=true;$(s).removeAttribute('src')});$('#clearV').hidden=true;$('#file').value='';
+const clearMedia=()=>{if(media&&!restoring)idb(st=>st.delete(t));media=null;['#playA','#playV'].forEach(s=>{$(s).hidden=true;$(s).removeAttribute('src')});$('#clearV').hidden=true;$('#file').value='';
  $('#recBtn').hidden=false;$('#recBtn').classList.remove('rec-on');$('#recBtn').textContent=mode==='video'?'● Start camera':'● Start recording'};
-const setMedia=blob=>{const kind=mode==='video'?'video':'audio';
+const setMedia=(blob,fromSave)=>{const kind=mode==='video'?'video':'audio';
  if(!blob.type.startsWith(kind+'/')){err(kind==='video'?'Please choose a video file.':'Please choose an audio file.');return}
  if(blob.size>MAX[kind]){err(kind==='video'?'That video is too big. Please keep it under 2 minutes, or record it here.':'That voice note is too long. Please keep it under 2 minutes.');return}
- media={blob,kind};const el=kind==='video'?$('#playV'):$('#playA');(function(m){m.addEventListener('loadedmetadata',function f(){if(m.duration===Infinity){m.currentTime=1e7;m.addEventListener('timeupdate',function g(){m.removeEventListener('timeupdate',g);m.currentTime=0},{once:true})}m.removeEventListener('loadedmetadata',f)})})(el);el.src=URL.createObjectURL(blob);el.hidden=false;$('#clearV').hidden=false;$('#recBtn').hidden=true;err()};
+ media={blob,kind};if(!fromSave)idb(st=>st.put({blob,kind},t));const el=kind==='video'?$('#playV'):$('#playA');(function(m){m.addEventListener('loadedmetadata',function f(){if(m.duration===Infinity){m.currentTime=1e7;m.addEventListener('timeupdate',function g(){m.removeEventListener('timeupdate',g);m.currentTime=0},{once:true})}m.removeEventListener('loadedmetadata',f)})})(el);el.src=URL.createObjectURL(blob);el.hidden=false;$('#clearV').hidden=false;$('#recBtn').hidden=true;err()};
 const showPrompt=()=>{$('#pN').textContent=`Say ${step+1} of ${FMT.length} · ${FMT[step][1]}`;$('#pT').textContent=FMT[step][0];$('#pNext').textContent=step<FMT.length-1?'Next ›':'Done ■'};
 $('#pNext').addEventListener('click',()=>{if(step<FMT.length-1){step++;showPrompt()}else if(rec&&rec.state==='recording')rec.stop()});
 const begin=()=>{chunks=[];const opts=mode==='video'?{videoBitsPerSecond:1400000,audioBitsPerSecond:96000}:{audioBitsPerSecond:64000};
@@ -285,7 +317,7 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();err();
  if(!on.some(Boolean)&&!confirm('You haven\'t given any stars. Send anyway?'))return;
  if(mode==='write'&&!text){err('Please answer a few of the questions above.');return}
  if(mode!=='write'&&!media){err(mode==='video'?'Please record or upload your video first.':'Please record or upload your voice note first.');return}
- if(showName()&&!v('#q-name')){err('Please type the name you want shown, or choose "No, keep me anonymous".');return}
+ if(!v('#q-name')){err('Please type your name in step 2. You choose how much of it is shown.');$('#q-name').focus();return}
  if(!$('#consent').checked){err('Please tick the box so Tanishq can show your review.');return}
  const b=$('#send'),bar=$('#upBar');b.disabled=true;b.textContent='Sending…';
  try{let m=null;
@@ -297,8 +329,8 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();err();
    bar.firstElementChild.style.width='100%';m={mid:s.mid}}
   b.textContent='Sending…';
   const d=await post('submit',{token:t,stars:on,consent:true,text,headline:mode==='write'?'':v('#headline'),media:m,
-   answers:{showName:showName(),name:showName()?v('#q-name'):'',age:v('#q-age'),gender:$('#q-gender').value,problem:v('#q-problem'),duration:v('#q-duration'),root:v('#q-root'),after:v('#q-after'),plan:v('#q-plan'),now:v('#q-now')}});
-  if(!d.ok)throw new Error(d.error);show('done');scrollTo(0,0);
+   answers:{nameStyle:nameStyle(),name:v('#q-name'),age:v('#q-age'),gender:$('#q-gender').value,problem:v('#q-problem'),duration:v('#q-duration'),root:v('#q-root'),after:v('#q-after'),plan:v('#q-plan'),now:v('#q-now')}});
+  if(!d.ok)throw new Error(d.error);forget();show('done');scrollTo(0,0);
  }catch(x){err(x.message||'Something went wrong. Please try again.');b.disabled=false;b.textContent='Send my review';bar.hidden=true}});
 }
 </script>
