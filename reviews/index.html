@@ -101,6 +101,18 @@ footer a{color:var(--muted);text-decoration:none;margin-right:16px}
 .wr video{width:100%;max-height:560px;border-radius:12px;background:#000;margin:4px 0 12px;display:block}
 .wr p.hd{font-size:21px;color:var(--ink);font-weight:600;margin-bottom:6px}
 @media (max-width:820px){.score{grid-template-columns:minmax(0,1fr)}}
+
+/* voice notes */
+.vn{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;margin:6px 0 30px}
+.vc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px;display:grid;gap:14px}
+.vc .row1{display:flex;align-items:center;gap:14px}
+.vc .pb{width:56px;height:56px;border-radius:50%;border:0;flex:none;cursor:pointer;display:grid;place-items:center;background:var(--amber);color:#1B1009;box-shadow:0 8px 24px -8px rgba(245,176,79,.7);transition:transform .15s}
+.vc .pb:hover{transform:scale(1.05)}.vc .pb svg{width:22px;height:22px;fill:currentColor}
+.vc .wf{flex:1;height:48px;display:flex;align-items:center;gap:2px;cursor:pointer;min-width:0}
+.vc .wf i{flex:1;min-width:2px;border-radius:2px;background:rgba(255,255,255,.18);transition:background .15s}
+.vc .wf i.on{background:var(--amber)}
+.vc .meta{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted)}
+.vc .meta b{color:var(--ink);font-weight:600}.vc .meta .t{white-space:nowrap;font-variant-numeric:tabular-nums}.vc .meta em{font-style:normal;color:var(--amber)}
 </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -171,6 +183,18 @@ fbq('track', 'PageView');
       <figcaption><p class="pull">&ldquo;You actually helped me&rdquo;</p><p class="who">After a 1:1 session · <b>✓ Real client</b></p></figcaption></figure>
   </div>
 
+  <div class="sec-head" style="margin-top:8px"><h2>Voice notes</h2><small>In their own voice, sent on WhatsApp</small></div>
+  <div class="vn" id="vn">
+    <div class="vc"><audio preload="none" src="/reviews/voice-1.mp3"></audio>
+      <div class="row1"><button class="pb" type="button" aria-label="Play voice note 1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button><div class="wf" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i style="height:61%"></i><i style="height:96%"></i><i style="height:79%"></i><i style="height:55%"></i><i style="height:63%"></i><i style="height:66%"></i><i style="height:59%"></i><i style="height:91%"></i><i style="height:68%"></i><i style="height:57%"></i><i style="height:68%"></i><i style="height:62%"></i><i style="height:93%"></i><i style="height:73%"></i><i style="height:62%"></i><i style="height:76%"></i><i style="height:75%"></i><i style="height:69%"></i><i style="height:67%"></i><i style="height:68%"></i><i style="height:67%"></i><i style="height:51%"></i><i style="height:93%"></i><i style="height:87%"></i><i style="height:75%"></i><i style="height:58%"></i><i style="height:60%"></i><i style="height:86%"></i><i style="height:65%"></i><i style="height:83%"></i><i style="height:81%"></i><i style="height:48%"></i><i style="height:73%"></i><i style="height:78%"></i><i style="height:53%"></i><i style="height:77%"></i><i style="height:69%"></i><i style="height:78%"></i><i style="height:54%"></i><i style="height:100%"></i><i style="height:67%"></i><i style="height:70%"></i><i style="height:78%"></i><i style="height:78%"></i><i style="height:86%"></i><i style="height:65%"></i><i style="height:86%"></i><i style="height:80%"></i><i style="height:80%"></i><i style="height:74%"></i><i style="height:81%"></i><i style="height:88%"></i><i style="height:65%"></i><i style="height:70%"></i><i style="height:58%"></i><i style="height:10%"></i></div></div>
+      <div class="meta"><span><b>Voice note from a client</b> · 25 Nov 2026</span><span class="t">0:45</span></div>
+      <div class="meta" style="margin-top:-8px"><em>✓ Real client · shared with permission</em></div></div>
+    <div class="vc"><audio preload="none" src="/reviews/voice-2.mp3"></audio>
+      <div class="row1"><button class="pb" type="button" aria-label="Play voice note 2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button><div class="wf" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i style="height:26%"></i><i style="height:97%"></i><i style="height:61%"></i><i style="height:78%"></i><i style="height:78%"></i><i style="height:70%"></i><i style="height:69%"></i><i style="height:79%"></i><i style="height:73%"></i><i style="height:76%"></i><i style="height:73%"></i><i style="height:84%"></i><i style="height:69%"></i><i style="height:96%"></i><i style="height:67%"></i><i style="height:69%"></i><i style="height:80%"></i><i style="height:82%"></i><i style="height:71%"></i><i style="height:82%"></i><i style="height:66%"></i><i style="height:91%"></i><i style="height:72%"></i><i style="height:100%"></i><i style="height:60%"></i><i style="height:97%"></i><i style="height:75%"></i><i style="height:70%"></i><i style="height:89%"></i><i style="height:71%"></i><i style="height:90%"></i><i style="height:61%"></i><i style="height:81%"></i><i style="height:77%"></i><i style="height:79%"></i><i style="height:77%"></i><i style="height:78%"></i><i style="height:79%"></i><i style="height:78%"></i><i style="height:81%"></i><i style="height:65%"></i><i style="height:72%"></i><i style="height:79%"></i><i style="height:78%"></i><i style="height:75%"></i><i style="height:78%"></i><i style="height:92%"></i><i style="height:75%"></i><i style="height:78%"></i><i style="height:66%"></i><i style="height:90%"></i><i style="height:78%"></i><i style="height:78%"></i><i style="height:83%"></i><i style="height:69%"></i><i style="height:28%"></i></div></div>
+      <div class="meta"><span><b>Voice note from a client</b> · 27 Nov 2026</span><span class="t">1:11</span></div>
+      <div class="meta" style="margin-top:-8px"><em>✓ Real client · shared with permission</em></div></div>
+  </div>
+
   <div class="leave">
     <div><h2>Had a session with me?</h2><p>I'd love to hear how it went. Send me a text or a voice note.</p></div>
     <a class="ghost" href="https://wa.me/917665960969?text=Hi%20Tanishq%2C%20here%27s%20my%20review%20of%20our%20session%3A%20">Send my review on WhatsApp</a>
@@ -227,6 +251,23 @@ fbq('track', 'PageView');
     document.querySelectorAll('.wr video,.wr audio').forEach(function(m){m.addEventListener('loadedmetadata',function f(){if(m.duration===Infinity){m.currentTime=1e7;m.addEventListener('timeupdate',function g(){m.removeEventListener('timeupdate',g);m.currentTime=0},{once:true})}m.removeEventListener('loadedmetadata',f)})});
     document.getElementById('rated').hidden=false;
   }).catch(function(){});
+})();
+
+/* voice note players */
+(function(){
+  var fmt=function(x){x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+  var PLAY='<path d="M7 4l13 8-13 8z"/>',PAUSE='<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
+  var all=[].slice.call(document.querySelectorAll('.vc'));
+  all.forEach(function(c){var a=c.querySelector('audio'),b=c.querySelector('.pb'),w=c.querySelector('.wf'),bars=[].slice.call(w.children),t=c.querySelector('.t'),total=t.textContent;
+    var paint=function(){var p=a.duration?a.currentTime/a.duration:0,n=Math.round(p*bars.length);bars.forEach(function(x,i){x.classList.toggle('on',i<n)});w.setAttribute('aria-valuenow',Math.round(p*100));t.textContent=a.currentTime?fmt(a.currentTime)+' / '+total:total};
+    b.addEventListener('click',function(){if(a.paused){all.forEach(function(o){var oa=o.querySelector('audio');if(oa!==a&&!oa.paused)oa.pause()});a.play().catch(function(){})}else a.pause()});
+    a.addEventListener('play',function(){b.querySelector('svg').innerHTML=PAUSE;b.setAttribute('aria-label','Pause')});
+    a.addEventListener('pause',function(){b.querySelector('svg').innerHTML=PLAY;b.setAttribute('aria-label','Play')});
+    a.addEventListener('timeupdate',paint);a.addEventListener('ended',function(){a.currentTime=0;paint()});
+    var seek=function(x){var r=w.getBoundingClientRect(),p=Math.min(1,Math.max(0,(x-r.left)/r.width));var go=function(){a.currentTime=p*a.duration;paint()};if(a.duration)go();else{a.addEventListener('loadedmetadata',go,{once:true});a.preload='metadata';a.load()}};
+    w.addEventListener('click',function(e){seek(e.clientX)});
+    w.addEventListener('keydown',function(e){if(!a.duration)return;if(e.key==='ArrowRight')a.currentTime=Math.min(a.duration,a.currentTime+5);if(e.key==='ArrowLeft')a.currentTime=Math.max(0,a.currentTime-5);paint()});
+  });
 })();
 </script>
 </body>
