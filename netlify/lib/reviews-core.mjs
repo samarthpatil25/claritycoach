@@ -17,6 +17,13 @@ const bad = (msg, status = 400) => json({ ok: false, error: msg }, status);
 const rid = (n = 16) => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
 const clean = (v, max = MAX_TEXT) => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '';
 const b64ToBytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const capW = w => w.charAt(0).toUpperCase() + w.slice(1);
+const maskW = w => { const n = w.length; if (n <= 3) return w.charAt(0) + '*'.repeat(n - 1); const k = Math.ceil(n / 2); return w.slice(0, k) + '*'.repeat(n - k - 1) + w.charAt(n - 1); };
+export const shownName = (name, style) => {
+  const ws = String(name || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean).map(capW);
+  if (!ws.length) return 'Anonymous';
+  return style === 'first' ? ws[0] : style === 'masked' ? ws.map(maskW).join(' ') : ws.join(' ');
+};
 const isTok = (t, n) => new RegExp('^[a-f0-9]{' + n + '}$').test(t);
 
 async function hashPw(pw, saltHex) {
@@ -139,12 +146,12 @@ export async function handle(req, store) {
     if (!stars) return bad('Please choose your stars.');
     const a = body.answers || {};
     const answers = {
-      showName: a.showName === true, name: a.showName === true ? clean(a.name, 40) : '', age: clean(a.age, 3).replace(/\D/g, ''), gender: clean(a.gender, 20),
+      nameStyle: ['first', 'masked', 'full'].includes(a.nameStyle) ? a.nameStyle : 'first', name: clean(a.name, 60), age: clean(a.age, 3).replace(/\D/g, ''), gender: clean(a.gender, 20),
       problem: clean(a.problem), duration: clean(a.duration, 60), root: clean(a.root), after: clean(a.after),
       plan: clean(a.plan), now: clean(a.now, 200)
     };
     if (answers.age && (+answers.age < 10 || +answers.age > 99)) answers.age = '';
-    if (answers.showName && !answers.name) return bad('Please type the name you want shown, or choose to stay anonymous.');
+    if (!answers.name) return bad('Please type your name in step 2. You choose how much of it is shown.');
     const text = clean(body.text, 2500), headline = clean(body.headline, 160);
     let media = null;
     if (body.media && body.media.mid) {
@@ -157,7 +164,7 @@ export async function handle(req, store) {
     }
     if (!text && !media) return bad('Please write a few lines, or add a voice note or video.');
     const id = Date.now().toString(36) + rid(4);
-    const review = { id, createdAt: Date.now(), status: 'pending', featured: false, stars, answers, text, original: text, headline, who: answers.name || 'Anonymous', media, invite: inv.name, shared: !!inv.multi };
+    const review = { id, createdAt: Date.now(), status: 'pending', featured: false, stars, answers, text, original: text, headline, who: shownName(answers.name, answers.nameStyle), media, invite: inv.name, shared: !!inv.multi };
     await store.setJSON('r/' + id, review);
     if (inv.multi) {
       const fresh = (await store.get('t/' + t, { type: 'json' })) || inv;
